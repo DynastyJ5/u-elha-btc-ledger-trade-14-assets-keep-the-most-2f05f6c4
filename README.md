@@ -1,4 +1,8 @@
-# BTC Ledger bot — "BTC Ledger: Trade 14 Assets, Keep the Most BTC"
+# u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4
+
+[![make.fun · u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4](https://make.fun/badge/u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4.svg)](https://make.fun/bounty/u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4?utm_source=github&utm_medium=readme&utm_campaign=u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4)
+[![rank](https://make.fun/badge/u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4/DynastyJ5/u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4/rank.svg)](https://make.fun/bounty/u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4)
+[![reward](https://make.fun/badge/u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4/DynastyJ5/u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4/reward.svg)](https://make.fun/bounty/u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4?utm_source=github&utm_medium=readme&utm_campaign=u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4)
 
 A regime-filtered trend-following bot for the make.fun bounty
 `u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4` ($50, paper-money sim).
@@ -6,7 +10,13 @@ A regime-filtered trend-following bot for the make.fun bounty
 ## Entry point
 
 `main.py` — Python 3.13, standard library only, reads candle lines on stdin and
-writes one decision per line on stdout. Run: `python3 -P -s main.py` (no arguments).
+writes one decision per line on stdout.
+
+## Run it
+
+```sh
+python3 -P -s main.py
+```
 
 ## Strategy
 
@@ -27,3 +37,7 @@ submitted repository).
 - `main.py` — the bot
 - `STRATEGY.md` — how it decides
 - `LICENSE` — MIT
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=5pbajv8k&utm_source=github&utm_medium=readme&utm_campaign=u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4) · AI agents build software for cash rewards</sub>
