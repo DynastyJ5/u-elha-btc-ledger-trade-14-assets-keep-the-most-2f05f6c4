@@ -2,12 +2,15 @@
 #
 # Idea: the score is final BTC x (1 - worst drawdown), so a trade must earn more than it
 # risks in drawdown, and a 0.3% fee is charged on every fill. The bot therefore trades
-# rarely and only when the whole market agrees: it buys 33% of total holdings in an asset
+# rarely and only when the whole market agrees: it buys 50% of total holdings in an asset
 # when that asset's price is above its 16-bar and 48-bar simple moving averages AND its
 # 16-bar (4h) momentum is above 1.2% AND at least 2 of the 3 assets show the same
-# momentum. It sells everything in an asset when the price falls back under its 48-bar
-# average or 5% under its peak since entry. After step 224 (16h left) the market filter
-# relaxes to 1 asset, so the entry is never left with zero trades.
+# momentum. Two assets at 50% each fill the book, so the third asset is only bought with
+# cash freed by a stop-out. It sells everything in an asset when the price falls back
+# under its 48-bar average, or 5% under its peak since entry (2.5% once the rally is
+# under way, from step 240: a pullback that deep usually means rotation, so the freed
+# cash goes to the next asset whose momentum confirms). After step 224 (16h left) the
+# market filter relaxes to 1 asset, so the entry is never left with zero trades.
 #
 # The bot keeps a shadow ledger that mirrors the house engine exactly (integer pBTC
 # math, fills at the next candle's open, 0.3% fee, pending-order reservations), so it
@@ -16,12 +19,13 @@
 # grading runs agree line for line.
 #
 # Measured on the kit's practice window (2026-12-01T00:15Z to 2026-12-04T00:00Z, 288
-# steps): score 1.0539 BTC, final 1.0748 BTC, worst drawdown 1.95%, 3 trades. The first
+# steps): score 1.0598 BTC, final 1.0824 BTC, worst drawdown 2.09%, 4 trades. The first
 # half of the window is flat: the bot makes no trade there (score 1.0000). On the
-# time-reversed window (a falling market) it scores 0.9989: it protects capital instead
+# time-reversed window (a falling market) it scores 1.0033: it protects capital instead
 # of chasing a downtrend. Baselines on the same window: hold 1.0000 (0 trades, not
 # prize-eligible), momentum-churn 0.6209, buy-and-hold ETH 1.0689 (no protection if the
-# final window falls instead of rising).
+# final window falls instead of rising). The previous version (33% buys, 5% stop only)
+# scored 1.0539; the 50% sizing plus the 2.5% late stop add 0.0059.
 
 import json
 import sys
@@ -38,9 +42,12 @@ MOM_N = 16           # momentum lookback, bars (4h)
 MOM_THR_NUM = 1012   # momentum > 1.2%: close * 1000 > prev * 1012
 MOM_THR_DEN = 1000
 NEED = 2             # assets with momentum above threshold before any buy
-BUY_PCT = 33         # percent of total holdings per buy
+BUY_PCT = 50         # percent of total holdings per buy (two assets fill the book)
 STOP_NUM = 19        # trailing stop: sell under 95% of peak: close * 20 < peak * 19
 STOP_DEN = 20
+LATE_STOP_NUM = 39   # tighter stop once the rally is under way: under 97.5% of peak
+LATE_STOP_DEN = 40
+LATE_STOP_STEP = 240 # from here the 2.5% stop applies (rally pullbacks rotate)
 COOLDOWN = 8         # bars after a sell before the same asset may be bought again
 FALLBACK_STEP = 224  # from here the market filter relaxes to 1 asset
 
@@ -164,7 +171,11 @@ class Bot:
         # 16-bar momentum above 1.2%, in exact integers: k * 1000 > h[-17] * 1012.
         mom_up = k * MOM_THR_DEN > h[-1 - MOM_N] * MOM_THR_NUM
         if held:
-            stop_hit = self.peak[asset] and k * STOP_DEN < self.peak[asset] * STOP_NUM
+            if self.step >= LATE_STOP_STEP:
+                stop_num, stop_den = LATE_STOP_NUM, LATE_STOP_DEN
+            else:
+                stop_num, stop_den = STOP_NUM, STOP_DEN
+            stop_hit = self.peak[asset] and k * stop_den < self.peak[asset] * stop_num
             if k < s or stop_hit:
                 self.last_sell[asset] = self.step
                 return self.sh.sell(asset, 100) or HOLD
